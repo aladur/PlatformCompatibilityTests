@@ -26,7 +26,7 @@ jobs:
         run: |
           cmake -S . -B .build -G "Visual Studio 17 2022" -A x64 -DCMAKE_VERBOSE_MAKEFILE=ON
 
-      - name: Make
+      - name: Build
         run: cmake --build .build
 
       - name: Test

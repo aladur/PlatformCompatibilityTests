@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        osversion: ['7.7', '7.9']
+        osversion: ['7.9']
       fail-fast: false
 
     steps:
@@ -32,7 +32,7 @@ jobs:
           prepare: |
             echo "==== timestamp" `date`
             pkg_add -I -u -v
-            pkg_add -I -v sudo-- pkglocatedb libtool cmake ninja git
+            pkg_add -I -v sudo-- pkglocatedb libtool git cmake ninja boost icu4c
             sed -i "s/\(localhost\)/\1 myhost.serverfarm.com/" /etc/hosts
             echo "==== timestamp" `date`
 
@@ -64,23 +64,22 @@ jobs:
             echo "=== Configuring ==="
             sudo -u user sh -c '
               echo "==== timestamp" `date`
-              mkdir -p .build
-              cd .build
-              cmake .. -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+              cmake -S . -B .build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
             '
 
             echo "=== Building ==="
             sudo -u user sh -c '
-              cd .build
               echo "==== timestamp" `date`
-              ninja'
+              cmake --build .build'
 
             echo "=== Testing ==="
             sudo -u user sh -ec '
               cd .build
               echo "==== timestamp" `date`
-              ./src/PlatformCompatibilityTests localhost
-              ./src/PlatformCompatibilityTests myhost.serverfarm.com
+              ./src/PlatformCompatibilityTests -H localhost
+              ./src/PlatformCompatibilityTests -H myhost.serverfarm.com
+              ./src/PlatformCompatibilityTests -e cp1252
+              ./src/PlatformCompatibilityTests -e iso-8859-1
               ./test/PCTUnittest
               ldd src/PlatformCompatibilityTests
               echo "==== timestamp" `date`

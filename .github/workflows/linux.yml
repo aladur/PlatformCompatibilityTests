@@ -33,20 +33,22 @@ jobs:
       - name: Install packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential ninja-build
+          sudo apt-get install -y build-essential git ninja-build cmake libboost-program-options-dev libicu-dev
 
       - name: Configure
         run: |
           cmake -S . -B .build -G Ninja -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_INSTALL_PREFIX:PATH=$HOME/usr -DCMAKE_INSTALL_SYSCONFDIR=$HOME/etc
 
-      - name: Make
-        run: cd .build; ninja
+      - name: Build
+        run: cmake --build .build
 
       - name: Test
         run: |
           cd .build
           sudo sed -i "s/\(localhost\)/\1 myhost.serverfarm.com/" /etc/hosts
-          ./src/PlatformCompatibilityTests localhost
-          ./src/PlatformCompatibilityTests myhost.serverfarm.com
+          ./src/PlatformCompatibilityTests -H localhost
+          ./src/PlatformCompatibilityTests -H myhost.serverfarm.com
+          ./src/PlatformCompatibilityTests -e cp1252
+          ./src/PlatformCompatibilityTests -e iso-8859-1
           ./test/PCTUnittest
           ldd src/PlatformCompatibilityTests

@@ -32,7 +32,7 @@ jobs:
             echo "==== timestamp" `date`
             pkg_add -u pkgin
             pkgin -y update
-            pkgin -y install sudo libtool cmake ninja-build git
+            pkgin -y install sudo libtool git cmake ninja-build boost-headers boost-libs icu
             echo "127.0.0.1 localhost myhost.serverfarm.com" >> /etc/hosts
             echo "==== timestamp" `date`
 
@@ -62,23 +62,22 @@ jobs:
             echo "=== Configuring ==="
             sudo -u user sh -c '
               echo "==== timestamp" `date`
-              mkdir -p .build
-              cd .build
-              cmake .. -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+              cmake -S . -B .build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
             '
 
             echo "=== Building ==="
             sudo -u user sh -c '
-              cd .build
               echo "==== timestamp" `date`
-              ninja'
+              cmake --build .build'
 
             echo "=== Testing ==="
             sudo -u user sh -ec '
               cd .build
               echo "==== timestamp" `date`
-              ./src/PlatformCompatibilityTests localhost
-              ./src/PlatformCompatibilityTests myhost.serverfarm.com
+              ./src/PlatformCompatibilityTests -H localhost
+              ./src/PlatformCompatibilityTests -H myhost.serverfarm.com
+              ./src/PlatformCompatibilityTests -e cp1252
+              ./src/PlatformCompatibilityTests -e iso-8859-1
               ./test/PCTUnittest
               ldd src/PlatformCompatibilityTests
               echo "==== timestamp" `date`

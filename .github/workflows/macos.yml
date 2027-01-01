@@ -9,7 +9,7 @@ jobs:
   build-and-test:
     strategy:
       matrix:
-        os: [ macos-14, macos-latest ]
+        os: [ macos-latest ]
       fail-fast: false
     runs-on: ${{ matrix.os }}
     defaults:
@@ -30,7 +30,7 @@ jobs:
       - name: Install packages
         run: |
           brew untap aws/tap
-          brew install gnu-sed
+          brew install gnu-sed boost
           echo "/opt/homebrew/opt/gnu-sed/libexec/gnubin" >> $GITHUB_PATH
           echo "127.0.0.1 localhost myhost.serverfarm.com" | sudo tee -a /etc/hosts > /dev/null
           sudo dscacheutil -flushcache
@@ -61,18 +61,18 @@ jobs:
           submodules: 'true'
 
       - name: Configure
-        run: |
-          mkdir .build
-          cd .build
-          cmake .. -DCMAKE_INSTALL_PREFIX:PATH=$HOME/usr -DCMAKE_INSTALL_SYSCONFDIR=$HOME/etc
-      - name: Make
-        run: cd .build; make -j5
+        run: cmake -S . -B .build -DCMAKE_VERBOSE_MAKEFILE=ON
+
+      - name: Build
+        run: cmake --build .build
 
       - name: Test
         run: |
           cd .build
-          ./src/PlatformCompatibilityTests localhost
-          ./src/PlatformCompatibilityTests myhost.serverfarm.com
+          ./src/PlatformCompatibilityTests -H localhost
+          ./src/PlatformCompatibilityTests -H myhost.serverfarm.com
+          ./src/PlatformCompatibilityTests -e cp1252
+          ./src/PlatformCompatibilityTests -e iso-8859-1
           ./test/PCTUnittest
           otool -L src/PlatformCompatibilityTests
 

@@ -10,9 +10,6 @@ set(lib_HEADER
 add_library(LibPCT STATIC ${lib_SOURCES} ${lib_HEADRER})
 add_library(PCT::LibPCT ALIAS LibPCT)
 
-target_link_libraries(LibPCT PRIVATE
-)
-
 add_executable(PlatformCompatibilityTests
     main.cpp
     ${lib_HEADER}
@@ -21,4 +18,13 @@ add_executable(PlatformCompatibilityTests
 target_link_libraries(PlatformCompatibilityTests PRIVATE
     PCT::LibPCT
 )
+if (NOT WIN32)
+target_link_libraries(PlatformCompatibilityTests PRIVATE
+    Boost::program_options
+    Boost::headers
+    ICU::uc
+    ICU::i18n
+    ICU::data
+)
+endif()
 
